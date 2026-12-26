@@ -25,18 +25,14 @@
       <ul 
         id="predictive-search-results-products-list" 
         class="predictive-search-results-products-list list-group list-group-flush list-unstyled mb-6" 
-        role="group"
         aria-labelledby="predictive-search-products-title">
         {%- for product in predictive_search.resources.products -%}
           <li 
             id="predictive-search-option-product-{{ forloop.index }}" 
-            class="list-group-item"
-            role="option" 
-            aria-selected="false">
+            class="list-group-item">
             <a 
               href="{{ product.url }}"
-              class="list-group-item-action"
-              tabindex="-1">
+              class="list-group-item-action">
               <div class="row mx-n3 align-items-center">
                 <div class="col-6 px-3">
                   {% render 'image-url', img: product.featured_image, orientation: settings.product_card_img_orientation, class: settings.product_card_img_border %}
@@ -58,10 +54,7 @@
       id="predictive-search-option-search-keywords" 
       class="predictive-search-option-search-keywords">
       <button
-        class="btn btn-outline-primary w-100 d-flex align-items-center justify-content-between"
-        tabindex="-1"
-        role="option"
-        aria-selected="false">
+        class="btn btn-outline-primary w-100 d-flex align-items-center justify-content-between">
         {{- 'general.search.search_for' | t: terms: predictive_search.terms -}}
         {% render 'svg-icons', icon: 'arrow-right', size: 22 %}
       </button>

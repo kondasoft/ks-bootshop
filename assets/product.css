@@ -229,7 +229,7 @@
 }
 
 .product-options .size-buttons input:focus-visible + label {
-  box-shadow: 0 0 0 .25rem rgba(var(--bs--body-color-rgb), .25);
+  box-shadow: 0 0 0 .25rem rgba(var(--bs-body-color-rgb), .25);
 }
 
 .product-options .size-buttons input:checked + label {

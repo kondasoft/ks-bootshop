@@ -38,8 +38,7 @@ class PredictiveSearch extends HTMLElement {
         this.results.innerHTML = resultsMarkup
 
         this.emptyContainer.setAttribute('hidden', 'hidden')
-        this.cartUpsells.setAttribute('hidden', 'hidden')
-        this.input.setAttribute('aria-expanded', 'true')
+        this.cartUpsells?.setAttribute('hidden', 'hidden')
         this.status.textContent = this.querySelector('#predictive-search-results').dataset.resultsText
 
         this.results.querySelectorAll('.jdgm-prev-badge__stars').forEach(elem => {
@@ -51,65 +50,27 @@ class PredictiveSearch extends HTMLElement {
       }
     } else {
       this.emptyContainer.removeAttribute('hidden')
-      this.cartUpsells.removeAttribute('hidden')
+      this.cartUpsells?.removeAttribute('hidden')
       this.results.innerHTML = ''
-      this.input.setAttribute('aria-expanded', 'false')
-      this.input.removeAttribute('aria-activedescendant')
       this.status.textContent = ''
     }
   }
 
+  // Tab reaches every result. The up and down arrows also move through them
   handleAccessibility () {
-    let x = -1
+    if (this.accessibilityEventIsInit) return
+    this.accessibilityEventIsInit = true
 
-    function listenKeyup (event) {
-      const items = this.querySelectorAll('#predictive-search-results a, #predictive-search-results button')
+    this.addEventListener('keydown', event => {
+      if (event.code !== 'ArrowUp' && event.code !== 'ArrowDown') return
 
-      if (!items.length) return
+      const items = [this.input, ...this.querySelectorAll('#predictive-search-results a, #predictive-search-results button')]
+      const now = items.indexOf(document.activeElement)
+      if (now === -1 || items.length === 1) return
 
-      if (event.code === 'ArrowUp' || event.code === 'ArrowDown') {
-        items.forEach(elem => {
-          elem.closest('[role="option"]').setAttribute('aria-selected', 'false')
-        })
-      }
-
-      switch (event.code) {
-      case 'ArrowUp':
-        if (x <= 0) {
-          x = items.length
-        }
-        x--
-        items.forEach((elem, index) => {
-          if (index === x) {
-            elem.focus()
-            elem.closest('[role="option"]').setAttribute('aria-selected', 'true')
-            this.input.setAttribute('aria-activedescendant', elem.closest('[role="option"]').getAttribute('id'))
-          }
-        })
-        break
-      case 'ArrowDown':
-        if (x === items.length - 1) {
-          x = -1
-        }
-        x++
-        items.forEach((elem, index) => {
-          if (index === x) {
-            elem.focus()
-            elem.closest('[role="option"]').setAttribute('aria-selected', 'true')
-            this.input.setAttribute('aria-activedescendant', elem.closest('[role="option"]').getAttribute('id'))
-          }
-        })
-        break
-      case 'Enter':
-        console.log('Enter')
-        break
-      }
-    }
-
-    if (!this.accessibilityEventIsInit) {
-      this.addEventListener('keyup', listenKeyup)
-      this.accessibilityEventIsInit = true
-    }
+      event.preventDefault()
+      items[(now + (event.code === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus()
+    })
   }
 }
 
